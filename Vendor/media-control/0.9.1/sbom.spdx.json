@@ -1,0 +1,39 @@
+{
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "spdxVersion": "SPDX-2.3",
+  "name": "SBOM-SPDX-media-control-0.9.1",
+  "creationInfo": {
+    "created": "2026-11-27T10:17:42Z",
+    "creators": [
+      "Tool: https://github.com/Homebrew/brew"
+    ]
+  },
+  "dataLicense": "CC0-1.0",
+  "documentNamespace": "https://formulae.brew.sh/spdx/media-control-0.9.1.json",
+  "documentDescribes": [
+    "SPDXRef-Archive-media-control-src"
+  ],
+  "files": [],
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Archive-media-control-src",
+      "name": "media-control",
+      "versionInfo": "0.9.1",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "builtDate": "2026-11-27T10:17:42Z",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "https://github.com/ungive/media-control.git",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:brew/homebrew/core/media-control@0.9.1",
+          "referenceType": "purl"
+        }
+      ],
+      "checksums": []
+    }
+  ],
+  "relationships": []
+}

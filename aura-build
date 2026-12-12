@@ -1,0 +1,35 @@
+#!/bin/bash
+# Usage: ./aura-build swift build
+# No arguments, paths or output from the build are written to the status file.
+if (( $# == 0 )); then
+  echo 'Usage: ./aura-build <command> [arguments ...]' >&2
+  exit 64
+fi
+directory="$HOME/Library/Caches/AURA/Activities"
+state="$directory/$$.build"
+mkdir -p -m 700 "$directory" || exit 73
+write_build_status() {
+  printf '%s %s\n' "$1" "$2" > "$state.tmp" && mv -f "$state.tmp" "$state"
+}
+write_build_status running -1 || exit 73
+trap 'write_build_status failed -1; exit 130' INT TERM HUP
+"$@" 2>&1 | while IFS= read -r line || [[ -n "$line" ]]; do
+  printf '%s\n' "$line"
+  next=''
+  if [[ "$line" =~ \[[[:space:]]*([0-9]+)[[:space:]]*/[[:space:]]*([1-9][0-9]*)[[:space:]]*\] ]]; then
+    next=$((100 * 10#${BASH_REMATCH[1]} / 10#${BASH_REMATCH[2]}))
+  elif [[ "$line" =~ ([0-9]{1,3})% ]]; then
+    next=$((10#${BASH_REMATCH[1]}))
+  fi
+  if [[ -n "$next" && "$next" != "$last" ]] && (( next >= 0 && next <= 100 )); then
+    write_build_status running "$next"
+    last=$next
+  fi
+done
+result=${PIPESTATUS[0]}
+if (( result == 0 )); then
+  write_build_status success 100
+else
+  write_build_status failed -1
+fi
+exit "$result"
