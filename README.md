@@ -19,7 +19,9 @@
 
 ## 🎬 Демонстрация
 
-[▶ Смотреть демонстрацию AURA (MP4)](Resources/demo.mp4)
+<p align="center">
+  <img src="Resources/demo.gif" alt="Демонстрация AURA" width="920"/>
+</p>
 
 ---
 
