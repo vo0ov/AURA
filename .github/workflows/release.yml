@@ -21,7 +21,7 @@ jobs:
     permissions:
       contents: write
     env:
-      SIGN_APP: '0'
+      CODE_SIGN_IDENTITY: '-'
     steps:
       - name: Checkout tagged commit
         uses: actions/checkout@v7
@@ -61,9 +61,16 @@ jobs:
           VERSION: ${{ steps.version.outputs.value }}
         run: |
           archive="dist/AURA-${VERSION}-macOS-arm64.zip"
+          notes_file=".github/releases/v${VERSION}.md"
+          title="Release v$VERSION"
+          args=(--generate-notes)
+          if [[ -f "$notes_file" ]]; then
+            custom_title="$(sed -n '1s/^# .*Release /Release /p' "$notes_file")"
+            if [[ -n "$custom_title" ]]; then title="$custom_title"; fi
+            args=(--notes-file "$notes_file")
+          fi
           gh release create "$GITHUB_REF_NAME" "$archive" "$archive.sha256" \
             --repo "$GITHUB_REPOSITORY" \
             --verify-tag \
-            --title "AURA $VERSION" \
-            --notes "Сборка для Apple Silicon (arm64) без Developer ID и нотарификации Apple." \
-            --generate-notes
+            --title "$title" \
+            "${args[@]}"

@@ -20,7 +20,7 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 20
     env:
-      SIGN_APP: '0'
+      CODE_SIGN_IDENTITY: '-'
     steps:
       - name: Checkout
         uses: actions/checkout@v7

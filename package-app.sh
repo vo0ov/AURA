@@ -20,20 +20,15 @@ cp THIRD-PARTY-NOTICES.txt "$app/Contents/Resources/"
 for dir in bin lib Frameworks; do
     ditto "$vendor/$dir" "$app/Contents/Resources/Media/$dir"
 done
-# Local builds use ad-hoc signing by default. CI and release skip bundle signing.
-case "${SIGN_APP:-1}" in
-    1)
-        codesign --force --sign "${CODE_SIGN_IDENTITY:--}" "$app"
-        codesign --verify --deep --strict "$app"
-        ;;
-    0)
-        echo "Skipping application signing"
-        ;;
-    *)
-        echo "SIGN_APP must be 0 or 1" >&2
-        exit 1
-        ;;
-esac
+# Sign nested Mach-O code first, then seal the application bundle.
+identity="${CODE_SIGN_IDENTITY:--}"
+media="$app/Contents/Resources/Media"
+codesign --force --timestamp=none --sign "$identity" "$media/Frameworks/MediaRemoteAdapter.framework"
+codesign --force --timestamp=none --sign "$identity" "$media/lib/media-control/MediaRemoteAdapterTestClient"
+codesign --force --timestamp=none --sign "$identity" "$app"
+codesign --verify --strict --verbose=2 "$media/Frameworks/MediaRemoteAdapter.framework"
+codesign --verify --strict --verbose=2 "$media/lib/media-control/MediaRemoteAdapterTestClient"
+codesign --verify --deep --strict --verbose=2 "$app"
 "$app/Contents/Resources/Media/bin/media-control" version
 version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Info.plist)"
 archive="$PWD/dist/AURA-${version}-macOS-arm64.zip"

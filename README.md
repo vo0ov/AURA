@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/%D0%92%D0%B5%D1%80%D1%81%D0%B8%D1%8F-1.0-8B7CF6" alt="Версия 1.0"/>
+  <img src="https://img.shields.io/badge/%D0%92%D0%B5%D1%80%D1%81%D0%B8%D1%8F-1.0.1-8B7CF6" alt="Версия 1.0.1"/>
   <img src="https://img.shields.io/badge/Swift-5.10+-F05138?logo=swift&logoColor=white" alt="Swift 5.10+"/>
   <img src="https://img.shields.io/badge/macOS-27+-111111?logo=apple&logoColor=white" alt="macOS 27+"/>
   <img src="https://img.shields.io/badge/Apple_Silicon-arm64-5B7CE6" alt="Apple Silicon"/>
@@ -105,12 +105,12 @@
 
 ### Вариант 1: Готовая сборка
 
-1. Распакуйте архив `AURA-1.0-macOS-arm64.zip`.
+1. Распакуйте архив `AURA-1.0.1-macOS-arm64.zip`.
 2. Переместите `AURA.app` в папку «Программы».
 3. Запустите приложение и наведите курсор на область выреза камеры.
 
 > [!NOTE]
-> Релизы GitHub Actions собираются без отдельной подписи приложения и нотарификации Apple. Локальная сборка по умолчанию использует ad-hoc подпись. На другом Mac Gatekeeper может потребовать разрешение запуска; для полноценной проверки нужны Developer ID и нотарификация.
+> Приложение и вложенный медиамодуль подписаны локальной ad-hoc подписью. Это обеспечивает целостность, но не заменяет Developer ID и нотарификацию Apple. При первом запуске скачанного приложения Gatekeeper может заблокировать его; если вы доверяете источнику, разрешите запуск в разделе «Системные настройки → Конфиденциальность и безопасность».
 
 ### Вариант 2: Сборка из исходного кода
 
@@ -127,8 +127,8 @@
 | Артефакт | Назначение |
 |---|---|
 | `AURA.app` | Готовое приложение macOS с иконкой и медиамодулем |
-| `dist/AURA-1.0-macOS-arm64.zip` | ZIP-архив для распространения |
-| `dist/AURA-1.0-macOS-arm64.zip.sha256` | Контрольная сумма архива SHA-256 |
+| `dist/AURA-1.0.1-macOS-arm64.zip` | ZIP-архив для распространения |
+| `dist/AURA-1.0.1-macOS-arm64.zip.sha256` | Контрольная сумма архива SHA-256 |
 
 ---
 
@@ -152,7 +152,7 @@
 swift build                               # Отладочная сборка
 swift build -c release                    # Релизная сборка SwiftPM
 ./package-app.sh                          # Полная упаковка приложения
-codesign --verify --deep --strict AURA.app # Проверка локальной ad-hoc подписи
+codesign --verify --deep --strict AURA.app # Проверка ad-hoc подписи
 ./Scripts/verify-release.sh               # Проверка архива, иконки и архитектуры
 ```
 
@@ -165,18 +165,18 @@ codesign --verify --deep --strict AURA.app # Проверка локальной
 GitHub Actions использует ARM64-раннер с Xcode 27:
 
 - **CI (`ci.yml`):** запускается при push ветки, pull request и вручную. Проверяет отладочную и релизную сборки, содержимое ZIP и SHA-256. Архив доступен в артефактах workflow.
-- **Release (`release.yml`):** запускается при push тега вида `v1.0` или `1.0`. Версия тега должна совпадать с `CFBundleShortVersionString` в `Info.plist`. После успешной проверки создаётся GitHub Release с ZIP и SHA-256.
+- **Release (`release.yml`):** запускается при push тега вида `v1.0.1` или `1.0.1`. Версия тега должна совпадать с `CFBundleShortVersionString` в `Info.plist`. После успешной проверки создаётся GitHub Release с ZIP и SHA-256.
 
 Для выпуска новой версии обновите версию в `Info.plist` и README, сохраните изменения в Git и отправьте тег:
 
 ```bash
-git tag -s v1.0 -m "AURA 1.0"
-git push origin v1.0
+git tag -s v1.0.1 -m "AURA 1.0.1"
+git push origin v1.0.1
 ```
 
-Оба workflow используют `SIGN_APP=0`: сертификаты и секреты подписи не требуются. GitHub Release публикуется через встроенный `GITHUB_TOKEN` с разрешением `contents: write`.
+Оба workflow подписывают медиамодуль и приложение через `codesign` с `CODE_SIGN_IDENTITY=-` (ad-hoc). После распаковки ZIP проверяются подписи всех компонентов; сертификаты и секреты не требуются. GitHub Release публикуется через встроенный `GITHUB_TOKEN` с разрешением `contents: write`.
 
-Локально такой же архив можно собрать командой `SIGN_APP=0 ./package-app.sh`.
+Локально такой же архив можно собрать командой `./package-app.sh`. Для оформления релиза используется файл `.github/releases/v<версия>.md`, если он существует.
 
 ---
 
